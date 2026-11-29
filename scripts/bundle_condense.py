@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import ast
 import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "shared" / "evision_core"
+WHEELS_SRC = ROOT / "scripts" / "wheels"
 OUT_ROOT = ROOT / "condense_apps"
 
 MODULE_ORDER: tuple[str, ...] = (
@@ -56,7 +58,7 @@ def _strip_internal_imports(source: str, module_name: str) -> str:
 
 
 def build_bundles() -> list[Path]:
-    """Build standalone Condense deployable folders (main.py, requirements.txt, Dockerfile)."""
+    """Build standalone Condense deployable folders (main.py, requirements.txt, wheels, Dockerfile)."""
     sections = [
         '"""Self-contained Condense deployment bundle generated from shared/evision_core."""',
         "from __future__ import annotations",
@@ -66,6 +68,7 @@ def build_bundles() -> list[Path]:
         sections.append(_strip_internal_imports((CORE / mod).read_text(encoding="utf-8"), mod))
 
     combined = "\n".join(sections) + "\n"
+    wheel_files = sorted(WHEELS_SRC.glob("*.whl")) if WHEELS_SRC.is_dir() else []
     written: list[Path] = []
     for app_name, (entrypoint, port, port_env) in APPS.items():
         app_dir = OUT_ROOT / app_name
@@ -74,11 +77,27 @@ def build_bundles() -> list[Path]:
         ast.parse(main_src, filename=str(app_dir / "main.py"))
         (app_dir / "main.py").write_text(main_src, encoding="utf-8")
         (app_dir / "requirements.txt").write_text("confluent-kafka>=2.5,<3\n", encoding="utf-8")
+
+        if wheel_files:
+            app_wheels = app_dir / "wheels"
+            app_wheels.mkdir(parents=True, exist_ok=True)
+            for whl in wheel_files:
+                shutil.copy2(whl, app_wheels / whl.name)
+            install_block = (
+                "COPY wheels /app/wheels\n"
+                "COPY requirements.txt /app/requirements.txt\n"
+                "RUN pip install --no-cache-dir --no-index --find-links=/app/wheels -r /app/requirements.txt\n"
+            )
+        else:
+            install_block = (
+                "COPY requirements.txt /app/requirements.txt\n"
+                "RUN pip install --no-cache-dir --default-timeout=180 --retries=10 -r /app/requirements.txt\n"
+            )
+
         (app_dir / "Dockerfile").write_text(
             f"FROM python:3.11-slim\n"
             f"WORKDIR /app\n"
-            f"COPY requirements.txt /app/requirements.txt\n"
-            f"RUN pip install --no-cache-dir --default-timeout=180 --retries=10 -r /app/requirements.txt\n"
+            f"{install_block}"
             f"COPY main.py /app/main.py\n"
             f"ENV PYTHONUNBUFFERED=1 {port_env}={port}\n"
             f"EXPOSE {port}\n"
