@@ -38,6 +38,7 @@ class VehicleState:
     energy_consumption: float
     heading_deg: float
     cell_imbalance_v: float
+    paused: bool = False
 
 
 INVALID_SAMPLE_CASES: tuple[str, ...] = (
@@ -186,11 +187,14 @@ class EVFleetSimulator:
 
     def status(self) -> dict[str, Any]:
         with self._lock:
+            paused_vehicles = sorted(v.vehicle_id for v in self._vehicles.values() if v.paused)
             return {
                 "running": self._running,
                 "paused": self._paused,
                 "tick_count": self._tick_count,
                 "vehicle_ids": sorted(self._vehicles.keys()),
+                "paused_vehicles": paused_vehicles,
+                "vehicle_scenarios": {vid: v.scenario for vid, v in sorted(self._vehicles.items())},
             }
 
     def start(self) -> None:
@@ -202,10 +206,34 @@ class EVFleetSimulator:
         with self._lock:
             self._paused = True
 
+    def resume(self) -> bool:
+        """Resume paused generator without resetting vehicle telemetry state."""
+        with self._lock:
+            if not self._running:
+                return False
+            self._paused = False
+            return True
+
     def stop(self) -> None:
         with self._lock:
             self._running = False
             self._paused = False
+
+    def pause_vehicle(self, vehicle_id: str) -> bool:
+        with self._lock:
+            v = self._vehicles.get(vehicle_id)
+            if v is None:
+                return False
+            v.paused = True
+            return True
+
+    def resume_vehicle(self, vehicle_id: str) -> bool:
+        with self._lock:
+            v = self._vehicles.get(vehicle_id)
+            if v is None:
+                return False
+            v.paused = False
+            return True
 
     def reset_vehicle(self, vehicle_id: str) -> bool:
         with self._lock:
@@ -424,7 +452,7 @@ class EVFleetSimulator:
         return payload
 
     def step_batch(self, dt_sec: float = 2.0, force: bool = False) -> list[dict[str, Any]]:
-        """Emit one event per active vehicle unless paused/stopped."""
+        """Emit one event per active unpaused vehicle unless fleet is paused/stopped."""
         with self._lock:
             if not force and (not self._running or self._paused):
                 return []
@@ -432,6 +460,7 @@ class EVFleetSimulator:
             return [
                 self._advance_vehicle(self._vehicles[vid], dt_sec)
                 for vid in sorted(self._vehicles.keys())
+                if force or not self._vehicles[vid].paused
             ]
 
     def build_invalid_sample(self, case: str = "soc_out_of_range", vehicle_id: str = "EV_001") -> tuple[str, bytes]:

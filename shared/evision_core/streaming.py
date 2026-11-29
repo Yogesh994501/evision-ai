@@ -35,7 +35,7 @@ class EventTransport(Protocol):
     def last_error(self) -> str | None: ...
     @property
     def reconnect_count(self) -> int: ...
-    def produce_bytes(self, topic: str, key: str | None, payload: bytes) -> bool: ...
+    def produce_bytes(self, topic: str, key: str | None, payload: bytes, best_effort: bool = False) -> bool: ...
     def subscribe(self, topics: list[str], group_id: str) -> None: ...
     def poll_record(self, timeout_sec: float = 0.5) -> ReceivedRecord | None: ...
     def commit(self, record: ReceivedRecord) -> None: ...
@@ -67,7 +67,7 @@ class InMemoryTransport:
     def reconnect_count(self) -> int:
         return self._reconnect_count
 
-    def produce_bytes(self, topic: str, key: str | None, payload: bytes) -> bool:
+    def produce_bytes(self, topic: str, key: str | None, payload: bytes, best_effort: bool = False) -> bool:
         with self._lock:
             off = self._offsets[topic]
             self._offsets[topic] = off + 1
@@ -113,6 +113,8 @@ class KafkaTransport:
         self._reconnect_count = 0
         self._topics: list[str] = []
         self._group_id: str | None = None
+        self._consecutive_poll_errors = 0
+        self._non_retriable_topics: set[str] = set()
 
         if client_factory is None:
             from confluent_kafka import Consumer, Producer  # type: ignore
@@ -186,7 +188,9 @@ class KafkaTransport:
         with self._lock:
             self._connection_status = "connected"
 
-    def produce_bytes(self, topic: str, key: str | None, payload: bytes) -> bool:
+    def produce_bytes(self, topic: str, key: str | None, payload: bytes, best_effort: bool = False) -> bool:
+        if best_effort and topic in self._non_retriable_topics:
+            return False
         encoded_key = key.encode("utf-8") if key is not None else None
         for attempt in (1, 2):
             delivery: dict[str, Any] = {"done": False, "err": None}
@@ -206,6 +210,14 @@ class KafkaTransport:
                 err_msg = delivery["err"] or f"Flush timed out ({remaining} pending)"
             except Exception as exc:
                 err_msg = str(exc)
+
+            is_topic_policy_err = (
+                "UNKNOWN_TOPIC_OR_PART" in err_msg or "TOPIC_AUTHORIZATION_FAILED" in err_msg
+            )
+            if best_effort and is_topic_policy_err:
+                self._non_retriable_topics.add(topic)
+                log.warning("Disabling optional downstream topic %s (non-retriable broker response: %s)", topic, err_msg)
+                return False
 
             with self._lock:
                 self._last_error = err_msg
@@ -245,16 +257,24 @@ class KafkaTransport:
         if msg.error():
             err_str = str(msg.error())
             if "PARTITION_EOF" not in err_str:
+                should_reconnect = False
                 with self._lock:
                     self._last_error = err_str
-                    if "UNKNOWN_TOPIC_OR_PART" in err_str or "TRANSPORT" in err_str or "TIMED_OUT" in err_str:
+                    if "UNKNOWN_TOPIC_OR_PART" in err_str or "TRANSPORT" in err_str or "TIMED_OUT" in err_str or "BROKER" in err_str:
                         self._connection_status = "reconnecting"
+                        self._consecutive_poll_errors += 1
+                        if self._consecutive_poll_errors >= 3:
+                            self._consecutive_poll_errors = 0
+                            should_reconnect = True
                 log.warning("Kafka consumer notice: %s", err_str)
+                if should_reconnect:
+                    self._reconnect_consumer(1)
             return None
 
         with self._lock:
             self._connection_status = "connected"
             self._last_error = None
+            self._consecutive_poll_errors = 0
         raw_key = msg.key()
         key_str = raw_key.decode("utf-8", errors="replace") if raw_key is not None else None
         val = msg.value()

@@ -167,6 +167,7 @@ class IntelligenceEngine:
         self._fault_distribution: Counter[str] = Counter()
         self._maintenance_history: deque[dict[str, Any]] = deque(maxlen=100)
         self._recent_anomalies: deque[dict[str, Any]] = deque(maxlen=100)
+        self._runtime_inject_invalid_every_n = cfg.inject_invalid_every_n
 
     def reset_state(self, vehicle_id: str | None = None) -> None:
         """Clear runtime analytics for one vehicle or entire fleet during reset/demo."""
@@ -208,6 +209,8 @@ class IntelligenceEngine:
                 self.user_controls["temp_warning_c"] = max(35.0, min(80.0, float(updates["temp_warning_c"])))
             if "temp_critical_c" in updates:
                 self.user_controls["temp_critical_c"] = max(45.0, min(95.0, float(updates["temp_critical_c"])))
+            if self.user_controls["temp_critical_c"] <= self.user_controls["temp_warning_c"]:
+                self.user_controls["temp_critical_c"] = min(95.0, self.user_controls["temp_warning_c"] + 2.0)
             if isinstance(updates.get("tariff"), dict):
                 t = updates["tariff"]
                 for k in ("off_peak_rate", "standard_rate", "peak_rate"):
@@ -215,7 +218,7 @@ class IntelligenceEngine:
                         self.user_controls["tariff"][k] = max(0.01, min(10.0, float(t[k])))
                 if t.get("currency"):
                     self.user_controls["tariff"]["currency"] = str(t["currency"])[:8]
-            return dict(self.user_controls)
+            return {**self.user_controls, "tariff": dict(self.user_controls["tariff"])}
 
     def acknowledge_alert(self, alert_id: str) -> bool:
         with self._lock:
@@ -396,6 +399,7 @@ class IntelligenceEngine:
             priority = "LOW"
 
         est_cost = plan["costs_by_window"]["off_peak"]
+        est_std = plan["costs_by_window"]["standard"]
         within_budget = est_cost <= max_budget
         if not within_budget:
             reasons.append(f"Estimated off-peak cost ({plan['currency']} {est_cost}) exceeds budget ({max_budget}).")
@@ -406,10 +410,12 @@ class IntelligenceEngine:
             "priority": priority,
             "safe_to_charge": not has_critical_safety,
             "optimal_window": opt_window,
+            "departure_hour": dep_hr,
             "recommended_target_soc": target_soc,
             "recommended_power_kw": rec_power,
             "estimated_duration_min": plan["estimated_duration_min"],
             "estimated_cost_off_peak": est_cost,
+            "estimated_cost_standard": est_std,
             "estimated_cost_peak": plan["costs_by_window"]["peak"],
             "potential_savings": plan["potential_savings"],
             "within_budget": within_budget,
@@ -518,23 +524,24 @@ class IntelligenceEngine:
                 0.85,
             )
 
-        # 4. Battery degradation
-        if soh < 70.0:
+        # 4. Battery degradation (honors user-configurable SOH RUL threshold)
+        soh_thresh_pct = float(self.user_controls["soh_threshold_pct"])
+        if soh < soh_thresh_pct:
             _add(
                 "battery_degradation",
                 "CRITICAL",
-                f"SOH ({soh}%) fell below configured service threshold (70%).",
+                f"SOH ({soh}%) fell below configured service threshold ({soh_thresh_pct}%).",
                 "Schedule battery pack replacement or second-life repurposing evaluation.",
-                {"soh_pct": soh, "energy_consumption_kwh_100km": energy},
+                {"soh_pct": soh, "threshold_soh_pct": soh_thresh_pct, "energy_consumption_kwh_100km": energy},
                 0.88,
             )
-        elif soh < 78.0 or energy > 22.0:
+        elif soh < (soh_thresh_pct + 8.0) or energy > 22.0:
             _add(
                 "battery_degradation",
                 "WARNING",
                 f"Elevated pack degradation/efficiency loss (SOH={soh}%, consumption={energy} kWh/100km).",
                 "Schedule SOH capacity diagnostic calibration cycle.",
-                {"soh_pct": soh, "energy_consumption_kwh_100km": energy},
+                {"soh_pct": soh, "threshold_soh_pct": soh_thresh_pct, "energy_consumption_kwh_100km": energy},
                 0.80,
             )
 
@@ -653,6 +660,7 @@ class IntelligenceEngine:
         for existing in self._active_alerts.values():
             if existing["vehicle_id"] == vid and existing["category"] == cat and existing["severity"] == sev:
                 existing["occurrence_count"] += 1
+                existing["recurring_fault"] = existing["occurrence_count"] >= 3
                 existing["last_seen_at"] = utc_now_iso()
                 existing["message"] = fault["detection_reason"]
                 return existing
@@ -673,6 +681,7 @@ class IntelligenceEngine:
             "status": "open",
             "acknowledged": False,
             "occurrence_count": 1,
+            "recurring_fault": False,
             "suppressed_since_last": (epoch - last_fired) < 10.0,
         }
         self._active_alerts[alert_id] = alert
@@ -848,7 +857,7 @@ class IntelligenceEngine:
                     for ep, e in buf
                     if ep >= cutoff
                 ]
-                histories[vid] = pts[-120:]
+                histories[vid] = pts[-self._max_history:]
 
             vehicles = [self._latest_state[k] for k in sorted(self._latest_state.keys())]
             avg_soc = round(sum(v["source_telemetry"]["soc"] for v in vehicles) / len(vehicles), 1) if vehicles else 0.0
@@ -884,5 +893,5 @@ class IntelligenceEngine:
                 "maintenance_history": list(self._maintenance_history),
                 "completed_charging_sessions": list(self._completed_sessions),
                 "recent_anomalies": list(self._recent_anomalies),
-                "user_controls": dict(self.user_controls),
+                "user_controls": {**self.user_controls, "tariff": dict(self.user_controls["tariff"])},
             }

@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlparse
 
 
 def _read_dotenv(dotenv_path: Path) -> dict[str, str]:
@@ -28,6 +29,21 @@ def apply_acl_prefix(identifier: str, sasl_username: str) -> str:
         return clean
     prefix = f"{sasl_username}_"
     return clean if clean.startswith(prefix) else f"{prefix}{clean}"
+
+
+def sanitize_url(url: str) -> str:
+    """Strip any userinfo/query secrets from a service URL for safe UI/log display."""
+    raw = url.strip()
+    if not raw:
+        return ""
+    parsed = urlparse(raw)
+    if not parsed.scheme or not parsed.netloc:
+        return raw.split("?", 1)[0]
+    host_port = parsed.hostname or ""
+    if parsed.port:
+        host_port = f"{host_port}:{parsed.port}"
+    path = parsed.path.rstrip("/")
+    return f"{parsed.scheme}://{host_port}{path}"
 
 
 def _default_dotenv_path() -> Path:
@@ -81,6 +97,11 @@ class AppConfig:
     simulator_port: int
     validator_port: int
     ui_port: int
+    simulator_control_url: str = ""
+    control_api_token: str = ""
+    control_timeout_sec: float = 4.0
+    llm_base_url: str = ""
+    llm_timeout_sec: float = 8.0
 
     def base_kafka_config(self) -> dict[str, str]:
         """Build base confluent-kafka client settings without logging secrets."""
@@ -102,8 +123,12 @@ class AppConfig:
             "kafka_sasl_mechanism": self.kafka_sasl_mechanism,
             "kafka_sasl_username": self.kafka_sasl_username,
             "kafka_credentials_configured": bool(self.kafka_sasl_password),
+            "simulator_control_url": sanitize_url(self.simulator_control_url) or "in-process / unset",
+            "control_auth_configured": bool(self.control_api_token),
+            "control_timeout_sec": self.control_timeout_sec,
             "llm_configured": bool(self.llm_api_key),
             "llm_provider": self.llm_provider if self.llm_api_key else "deterministic_rule_engine",
+            "llm_model": self.llm_model if self.llm_api_key else "rule_engine_v1",
             "topic_raw": self.topic_raw,
             "topic_processed": self.topic_processed,
             "topic_invalid": self.topic_invalid,
@@ -115,6 +140,18 @@ class AppConfig:
         }
 
 
+def _detect_llm_provider(explicit: str, key: str, gemini_key: str, openai_key: str, base_url: str) -> str:
+    if explicit:
+        return explicit.lower()
+    if gemini_key or key.startswith("AIza"):
+        return "gemini"
+    if openai_key or key.startswith("sk-"):
+        return "openai"
+    if base_url:
+        return "openai_compatible"
+    return "openai_compatible" if key else "deterministic_rule_engine"
+
+
 def load_config(env_file: str | Path | None = None) -> AppConfig:
     """Load configuration from environment variables with optional local .env fallback."""
     dotenv_path = Path(env_file) if env_file else _default_dotenv_path()
@@ -124,8 +161,12 @@ def load_config(env_file: str | Path | None = None) -> AppConfig:
         return os.environ.get(key, file_vars.get(key, default)).strip()
 
     user = get("KAFKA_SASL_USERNAME", "ai-alpha")
-    llm_key = get("LLM_API_KEY") or get("OPENAI_API_KEY") or get("GEMINI_API_KEY") or get("GOOGLE_API_KEY")
-    llm_provider = "gemini" if (get("GEMINI_API_KEY") or get("GOOGLE_API_KEY")) else ("openai" if get("OPENAI_API_KEY") else "custom")
+    gemini_key = get("GEMINI_API_KEY") or get("GOOGLE_API_KEY")
+    openai_key = get("OPENAI_API_KEY")
+    llm_key = get("LLM_API_KEY") or openai_key or gemini_key
+    llm_base_url = get("LLM_BASE_URL")
+    llm_provider = _detect_llm_provider(get("LLM_PROVIDER"), llm_key, gemini_key, openai_key, llm_base_url)
+
     return AppConfig(
         kafka_bootstrap_servers=get("KAFKA_BOOTSTRAP_SERVERS", "20.219.168.118:9093"),
         kafka_security_protocol=get("KAFKA_SECURITY_PROTOCOL", "SASL_PLAINTEXT"),
@@ -164,4 +205,9 @@ def load_config(env_file: str | Path | None = None) -> AppConfig:
         simulator_port=int(get("SIMULATOR_PORT", "8081")),
         validator_port=int(get("VALIDATOR_PORT", "8082")),
         ui_port=int(get("UI_PORT", "8083")),
+        simulator_control_url=get("SIMULATOR_CONTROL_URL", "").rstrip("/"),
+        control_api_token=get("CONTROL_API_TOKEN", ""),
+        control_timeout_sec=max(0.5, float(get("CONTROL_TIMEOUT_SEC", "4.0"))),
+        llm_base_url=llm_base_url.rstrip("/"),
+        llm_timeout_sec=max(1.0, float(get("LLM_TIMEOUT_SEC", "8.0"))),
     )

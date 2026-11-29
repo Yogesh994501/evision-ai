@@ -26,7 +26,6 @@ html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--te
 ::-webkit-scrollbar-thumb { background: rgba(56, 86, 120, 0.55); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(0, 212, 255, 0.55); }
 
-/* React Bits Backgrounds: Canvas DotGrid + Soft Aurora + Dark Veil */
 #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.85; transition: opacity .3s ease; }
 .aurora-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .aurora-blob { position: absolute; border-radius: 999px; filter: blur(95px); opacity: 0.22; animation: auroraDrift 18s ease-in-out infinite alternate; }
@@ -42,7 +41,6 @@ body.fx-off * { animation-duration: 0.01ms !important; transition-duration: 0.01
 
 .app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
 
-/* Sidebar with glass veil */
 .sidebar {
   width: 252px;
   background: linear-gradient(180deg, rgba(11, 17, 27, 0.94), rgba(8, 12, 20, 0.97));
@@ -66,7 +64,6 @@ body.fx-off * { animation-duration: 0.01ms !important; transition-duration: 0.01
 }
 @keyframes sonar { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(2.1); opacity: 0; } }
 
-/* React Bits ShinyText */
 .shiny-text {
   background: linear-gradient(110deg, #f8fafc 30%, #00d4ff 48%, #a5f3fc 52%, #f8fafc 70%);
   background-size: 220% 100%;
@@ -105,17 +102,16 @@ body.fx-off * { animation-duration: 0.01ms !important; transition-duration: 0.01
 .nav-badge.show { display: inline-block; }
 .side-foot { padding: 12px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
 
-/* Main & sticky translucent topbar */
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .topbar {
   background: rgba(11, 17, 27, 0.82);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
   padding: 10px 18px;
-  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  display: flex; flex-wrap: wrap; gap: 9px; align-items: center; justify-content: space-between;
   position: sticky; top: 0; z-index: 25;
 }
-.top-left, .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.top-left, .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 input, select {
   background: rgba(5, 8, 13, 0.86); border: 1px solid var(--border); color: var(--text);
   border-radius: 8px; padding: 6px 10px; font-size: 12.5px;
@@ -123,7 +119,6 @@ input, select {
 }
 input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.14); }
 
-/* Micro Interactions: Tactile Spring Buttons + Ripple + Rubber Segments */
 .btn {
   position: relative; overflow: hidden;
   background: rgba(20, 30, 46, 0.92); border: 1px solid var(--border); color: var(--text);
@@ -167,7 +162,14 @@ input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow
 @keyframes bellShake { 0%,100%{transform:rotate(0)} 20%{transform:rotate(12deg)} 40%{transform:rotate(-10deg)} 60%{transform:rotate(7deg)} 80%{transform:rotate(-4deg)} }
 .bell-shake { animation: bellShake .55s ease-in-out; }
 
-/* Page layout & entrance reveal ONLY on tab switch */
+.conn-banner {
+  margin: 12px 18px 0; padding: 10px 14px; border-radius: 10px; font-size: 12.5px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1); color: #fde68a;
+}
+.conn-banner.error { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.12); color: #fecaca; }
+.conn-banner.hidden { display: none; }
+
 .content { padding: 18px; max-width: 1480px; width: 100%; margin: 0 auto; }
 .page { display: none; }
 .page.active { display: block; }
@@ -181,7 +183,6 @@ input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow
 .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; margin-bottom: 16px; }
 .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; margin-bottom: 16px; }
 
-/* React Bits SpotlightCard + MotionSites Glass HUD + 3D Tilt */
 .card {
   position: relative; overflow: hidden;
   background: linear-gradient(165deg, rgba(20, 31, 46, 0.9), rgba(11, 17, 27, 0.94));
@@ -200,7 +201,6 @@ input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow
 .card.selected { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(0, 212, 255, 0.3), 0 0 28px rgba(0, 212, 255, 0.14); }
 .card.tilt-card { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0); will-change: transform; }
 
-/* Hero HUD Banner with GridScan shimmer */
 .hero-hud {
   display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: center;
   margin-bottom: 16px;
@@ -239,7 +239,6 @@ tbody tr:hover { background: rgba(0, 212, 255, 0.05); }
 @keyframes rowFlash { 0% { background: rgba(0, 212, 255, 0.22); } 100% { background: transparent; } }
 tbody tr.row-flash { animation: rowFlash 1.1s ease-out; }
 
-/* Interactive SVG chart box + crosshair hover tooltip */
 .chart-box { position: relative; width: 100%; height: 215px; background: rgba(5, 8, 13, 0.84); border: 1px solid var(--border); border-radius: 9px; padding: 8px; }
 .chart-tooltip {
   position: absolute; pointer-events: none; z-index: 10; display: none;
@@ -249,7 +248,6 @@ tbody tr.row-flash { animation: rowFlash 1.1s ease-out; }
 }
 .empty-box { border: 1px dashed var(--border); border-radius: 10px; padding: 28px; text-align: center; color: var(--muted); font-size: 13px; background: rgba(11, 17, 27, 0.72); }
 
-/* Notification drawer */
 .notif-drawer {
   position: fixed; right: 16px; top: 62px; width: 380px; max-height: 76vh; overflow: auto;
   background: rgba(12, 19, 30, 0.96); backdrop-filter: blur(16px);
@@ -258,7 +256,6 @@ tbody tr.row-flash { animation: rowFlash 1.1s ease-out; }
 }
 .notif-drawer.open { display: block; animation: pageSlideUp .2s var(--spring); }
 
-/* Chat & ThoughtLine */
 .chat-log { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
 .msg { padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border); background: rgba(6, 10, 16, 0.82); font-size: 13px; line-height: 1.55; animation: pageSlideUp .2s var(--spring); }
 .msg.user { border-color: rgba(0, 212, 255, 0.45); background: rgba(0, 212, 255, 0.08); }
@@ -271,10 +268,9 @@ tbody tr.row-flash { animation: rowFlash 1.1s ease-out; }
 pre { margin: 0; font-size: 11.5px; font-family: ui-monospace, monospace; background: rgba(5, 8, 13, 0.88); border: 1px solid var(--border); padding: 10px; border-radius: 8px; overflow-x: auto; color: #cbd5e1; }
 .bar-track { height: 8px; border-radius: 999px; background: rgba(5, 8, 13, 0.9); border: 1px solid var(--border); overflow: hidden; }
 .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width .35s var(--spring); }
-.row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-/* React Bits Swipe Toast Stack */
-.toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: 340px; pointer-events: none; }
+.toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: 350px; pointer-events: none; }
 .toast {
   pointer-events: auto; padding: 10px 14px; border-radius: 10px;
   background: rgba(12, 19, 30, 0.96); backdrop-filter: blur(12px);
@@ -362,13 +358,20 @@ _HTML_BODY = r"""<!doctype html>
         </div>
       </div>
       <div class="top-right">
-        <span id="top-synth" class="pill cyan"><span class="status-dot"></span>SYNTHETIC STREAM</span>
+        <span id="top-synth" class="pill cyan"><span class="status-dot"></span>SYNTHETIC</span>
         <span id="top-conn" class="pill warn"><span class="status-dot"></span>STREAM: INIT</span>
+        <span id="top-sim" class="pill warn"><span class="status-dot"></span>SIM: CHECKING</span>
+        <span id="top-sse" class="pill warn"><span class="status-dot"></span>SSE: INIT</span>
         <button id="fx-toggle" class="btn" onclick="toggleFx()" title="Toggle background and motion effects">FX: ON</button>
         <button id="notif-btn" class="btn">Alerts (<span id="notif-count">0</span>)</button>
         <button id="settings-shortcut" class="btn">Settings</button>
       </div>
     </header>
+
+    <div id="conn-banner" class="conn-banner">
+      <span id="conn-banner-text">Connecting to EVision AI Condense streaming backend...</span>
+      <button class="btn" onclick="retryConnection()">Retry Now</button>
+    </div>
 
     <div id="notif-drawer" class="notif-drawer" role="dialog" aria-label="Notification Center">
       <div class="card-h">
@@ -385,11 +388,11 @@ _HTML_BODY = r"""<!doctype html>
         <div class="kpi-grid" id="overview-kpis"></div>
         <div class="two-col">
           <div class="card">
-            <div class="card-h"><h2 class="card-title">Fleet SOC &amp; Thermal Trend</h2><span id="ov-win" class="pill cyan">15m window</span></div>
+            <div class="card-h"><h2 class="card-title">Fleet SOC Trend</h2><span id="ov-win" class="pill cyan">15m window</span></div>
             <div id="ov-chart-soc" class="chart-box"></div>
           </div>
           <div class="card">
-            <div class="card-h"><h2 class="card-title">Battery Condition Distribution</h2><span class="pill ok">SOH Classes</span></div>
+            <div class="card-h"><h2 class="card-title">Battery Condition Distribution</h2><span class="pill ok">Estimated SOH Classes</span></div>
             <div id="ov-dist"></div>
             <div style="margin-top:14px">
               <div class="card-h"><h2 class="card-title">Recent Alerts</h2><span class="pill warn">Live Suppression</span></div>
@@ -415,7 +418,27 @@ _HTML_BODY = r"""<!doctype html>
             <h2 class="card-title">Simulator &amp; Ingestion Controls</h2>
             <div class="row-actions" id="sim-controls-row"></div>
           </div>
-          <div class="kpi-sub" id="sim-status-line">Waiting for status...</div>
+          <div class="row-actions" style="margin-bottom:8px" id="sim-scenario-row">
+            <select id="ctrl-target-vid" aria-label="Target vehicle">
+              <option value="EV_001">EV_001</option>
+              <option value="EV_002" selected>EV_002</option>
+              <option value="EV_003">EV_003</option>
+              <option value="EV_004">EV_004</option>
+              <option value="EV_005">EV_005</option>
+            </select>
+            <select id="ctrl-scenario" aria-label="Scenario preset">
+              <option value="overheating">Thermal Stress / Overheating</option>
+              <option value="voltage_drop">Voltage Drop</option>
+              <option value="excessive_current">Excessive Current</option>
+              <option value="cell_imbalance">Cell Imbalance</option>
+              <option value="low_battery">Low Battery</option>
+              <option value="degraded">Degraded Battery</option>
+              <option value="charging">Active Charging</option>
+              <option value="healthy">Restore Healthy Baseline</option>
+            </select>
+            <button class="btn primary" onclick="applySelectedScenario()">Inject Scenario</button>
+          </div>
+          <div class="kpi-sub" id="sim-status-line" style="white-space:normal">Checking simulator service status...</div>
         </div>
         <div id="fleet-cards" class="card-grid"></div>
         <div id="fleet-detail" class="card" style="margin-bottom:14px"></div>
@@ -526,17 +549,18 @@ _HTML_BODY = r"""<!doctype html>
 <script>
 const state = {
   snap: null, page: 'overview', vehicle: 'ALL', windowMin: 15, search: '', demoStep: 0,
-  fxEnabled: true, prevNums: {}, lastAlertCount: 0, seenEvents: new Set(), chartSeries: {}, lastTotalEvents: 0
+  fxEnabled: true, prevNums: {}, lastAlertCount: 0, seenEvents: new Set(), chartSeries: {}, lastTotalEvents: 0,
+  sseState: 'init', sseDelayMs: 1000, es: null, fetchError: null
 };
 const SUGGESTED = [
   'Which vehicle has the lowest battery health?',
-  'Which vehicle needs charging first?',
-  'Why is EV_002 overheating?',
+  'Which vehicle needs maintenance first?',
+  'Why is this battery overheating?',
+  'Which vehicle should charge first?',
   'What is the estimated charging cost?',
-  'Which vehicle has the highest battery risk?',
-  'How has battery health changed over time?',
-  'Which vehicles require maintenance?',
-  'What is the recommended charging schedule?'
+  'Which vehicle has the highest risk?',
+  'How much battery degradation is estimated?',
+  'What is the best charging recommendation?'
 ];
 const DEMO_STEPS = [
   { page: 'fleet', title: '1. Start 5-Vehicle Simulator', action: { cmd: 'start' } },
@@ -555,10 +579,11 @@ const q = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const postJson = async (url, payload) => {
   const res = await fetch(url, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
-  return res.json();
+  let data = {};
+  try { data = await res.json(); } catch {}
+  return { httpStatus: res.status, httpOk: res.ok, ...data };
 };
 
-/* React Bits Swipe Toast feedback */
 const showToast = (title, detail = '', tone = 'cyan') => {
   const stack = q('toast-stack');
   if (!stack) return;
@@ -567,10 +592,9 @@ const showToast = (title, detail = '', tone = 'cyan') => {
   el.innerHTML = `<div class="toast-title">${esc(title)}</div>${detail ? `<div class="toast-sub">${esc(detail)}</div>` : ''}`;
   stack.appendChild(el);
   while (stack.children.length > 4) stack.removeChild(stack.firstChild);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; setTimeout(() => el.remove(), 220); }, 2800);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; setTimeout(() => el.remove(), 220); }, 3200);
 };
 
-/* Background Interactive DotField + Telemetry Ripple */
 let bgRipples = [];
 const triggerBgPulse = (color = '#00d4ff', xFrac = 0.5, yFrac = 0.35) => {
   if (!state.fxEnabled) return;
@@ -630,7 +654,6 @@ const initAmbientCanvas = () => {
   requestAnimationFrame(step);
 };
 
-/* React Bits Spotlight & 3D Tilt Pointer Tracking + Button Ripple */
 const initInteractiveSurfaces = () => {
   document.addEventListener('pointermove', (e) => {
     if (!state.fxEnabled) return;
@@ -687,7 +710,6 @@ const switchPage = (name) => {
   renderAll();
 };
 
-/* React Bits CountUp / Numeric Smooth Transition */
 const renderKpiGrid = (containerId, items) => {
   const el = q(containerId);
   if (!el) return;
@@ -701,7 +723,6 @@ const renderKpiGrid = (containerId, items) => {
   }).join('');
 };
 
-/* MotionSites-Inspired Isometric EV Battery Pack Twin SVG */
 const drawBatteryTwin3D = (bundle) => {
   if (!bundle) {
     return `<svg viewBox="0 0 320 155" style="width:100%;max-width:340px;height:145px">
@@ -718,13 +739,12 @@ const drawBatteryTwin3D = (bundle) => {
   let cellsSvg = '';
   for (let i = 0; i < banks; i++) {
     const x0 = 88 + i * 18;
-    const y0 = 66 + (i % 2) * 0;
     const isOn = i < filled;
     cellsSvg += `<rect x="${x0}" y="54" width="13" height="36" rx="3" fill="${isOn ? accent : 'rgba(34,48,68,0.65)'}" opacity="${isOn ? '0.92' : '0.45'}" stroke="${accent}" stroke-opacity="0.35"/>`;
   }
   const flowBadge = st.charging_status
     ? `<text x="160" y="138" text-anchor="middle" fill="#00D4FF" font-size="10.5" font-family="ui-monospace,monospace">&gt;&gt;&gt; CHARGING ACTIVE (${st.charging_power} kW) &gt;&gt;&gt;</text>`
-    : `<text x="160" y="138" text-anchor="middle" fill="#94A3B8" font-size="10.5" font-family="ui-monospace,monospace">${bundle.vehicle_id} PACK TWIN &bull; ${bh.condition_class.toUpperCase()}</text>`;
+    : `<text x="160" y="138" text-anchor="middle" fill="#94A3B8" font-size="10.5" font-family="ui-monospace,monospace">${esc(bundle.vehicle_id)} PACK TWIN &bull; ${esc(bh.condition_class.toUpperCase())}</text>`;
   return `<svg viewBox="0 0 320 150" style="width:100%;max-width:340px;height:142px">
     <defs>
       <radialGradient id="twinGlow" cx="50%" cy="50%" r="50%">
@@ -738,12 +758,11 @@ const drawBatteryTwin3D = (bundle) => {
     <polygon points="292,66 160,116 160,126 292,76" fill="rgba(16,26,40,0.92)" stroke="${accent}" stroke-opacity="0.4"/>
     <rect x="78" y="46" width="164" height="52" rx="7" fill="rgba(5,8,13,0.85)" stroke="${accent}" stroke-opacity="0.45"/>
     ${cellsSvg}
-    <text x="160" y="37" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">${bundle.vehicle_id} &bull; SOC ${soc.toFixed(1)}% &bull; ${temp.toFixed(1)}&deg;C</text>
+    <text x="160" y="37" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">${esc(bundle.vehicle_id)} &bull; SOC ${soc.toFixed(1)}% &bull; ${temp.toFixed(1)}&deg;C</text>
     ${flowBadge}
   </svg>`;
 };
 
-/* Upgraded SVG Chart with Gridlines, Area Fill, Endpoint Beacon & Hover Crosshair */
 const drawSvgChart = (el, seriesList, yUnit = '') => {
   if (!el) return;
   const flat = seriesList.flatMap(s => s.pts.map(p => p.y));
@@ -831,11 +850,15 @@ const drawGauge = (label, val, unit, color) => {
   </svg></div>`;
 };
 
+const matchesSearch = (obj) => {
+  if (!state.search) return true;
+  return JSON.stringify(obj).toLowerCase().includes(state.search.toLowerCase());
+};
+
 const filteredVehicleIds = (snap) => {
   const all = Object.keys((snap.intelligence && snap.intelligence.vehicles) || {}).sort();
   if (!state.search) return all;
-  const term = state.search.toLowerCase();
-  return all.filter(id => JSON.stringify(snap.intelligence.vehicles[id]).toLowerCase().includes(term));
+  return all.filter(id => matchesSearch(snap.intelligence.vehicles[id]));
 };
 
 const activeVehicleBundle = (snap) => {
@@ -850,6 +873,9 @@ const renderOverview = (snap) => {
   const intel = snap.intelligence || { summary: {}, vehicles: {}, active_alerts: [] };
   const s = intel.summary || {};
   const focus = activeVehicleBundle(snap);
+  const simSt = snap.simulator_status || {};
+  const simConn = snap.simulator_connection || {};
+  const simBadge = !simConn.connected ? 'LINK PENDING' : (simSt.running ? (simSt.paused ? 'PAUSED' : 'ACTIVE') : 'STOPPED');
 
   q('ov-hero').innerHTML = `
     <div>
@@ -858,9 +884,9 @@ const renderOverview = (snap) => {
         <span class="pill cyan">5-VEHICLE FLEET INTELLIGENCE</span>
       </div>
       <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em" class="shiny-text">Mission Control &amp; Battery Telemetry Command</div>
-      <div style="font-size:12.5px;color:var(--muted);margin-top:4px">Streaming live synthetic BMS telemetry through Condense Kafka with real-time validation, tapered charging optimization, and deterministic alert triage.</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:4px">Streaming synthetic BMS telemetry over Condense Kafka with real-time validation, tapered charging optimization, and transparent anomaly triage.</div>
       <div class="pipeline-track">
-        <span class="pipe-node">1. Simulator (${snap.simulator_status?.running ? 'ACTIVE' : 'READY'})</span><span class="pipe-arrow">&#9656;</span>
+        <span class="pipe-node">1. Simulator (${esc(simBadge)})</span><span class="pipe-arrow">&#9656;</span>
         <span class="pipe-node">2. Condense Kafka (${snap.valid_events ?? 0} valid)</span><span class="pipe-arrow">&#9656;</span>
         <span class="pipe-node">3. Validator (${snap.invalid_events ?? 0} DLQ)</span><span class="pipe-arrow">&#9656;</span>
         <span class="pipe-node">4. Risk &amp; AI Engine</span>
@@ -876,8 +902,8 @@ const renderOverview = (snap) => {
   const kpis = [
     ['Total Vehicles', s.total_vehicles ?? 0, 'Observed in fleet'],
     ['Active Vehicles', s.active_vehicles ?? 0, (snap.active_vehicles || []).join(', ') || 'Waiting'],
-    ['Average SOC', `${s.average_soc ?? 0}%`, 'Pack state of charge'],
-    ['Average SOH', `${s.average_soh ?? 0}%`, 'Battery health index'],
+    ['Average SOC', `${s.average_soc ?? 0}%`, 'Measured pack SOC'],
+    ['Average SOH', `${s.average_soh ?? 0}%`, 'Estimated SOH index'],
     ['Active Charging', s.active_charging_sessions ?? 0, 'Concurrent sessions'],
     ['Critical Alerts', s.critical_alerts_count ?? 0, 'Open safety faults'],
     ['Fleet Health Score', s.fleet_health_score ?? 0, 'SOH & risk adjusted'],
@@ -895,27 +921,36 @@ const renderOverview = (snap) => {
   Object.values(intel.vehicles || {}).forEach(v => { const c = v.battery_health?.condition_class || 'Fair'; classes[c] = (classes[c]||0) + 1; });
   q('ov-dist').innerHTML = Object.entries(classes).map(([k, n]) => `
     <div style="margin-bottom:7px"><div class="kv"><span class="k">${k}</span><span class="v">${n}</span></div>
-    <div class="bar-track"><div class="bar-fill" style="width:${ids.length ? (n/ids.length)*100 : 0}%"></div></div></div>`).join('');
+    <div class="bar-track"><div class="bar-fill" style="width:${Object.keys(intel.vehicles||{}).length ? (n/Object.keys(intel.vehicles||{}).length)*100 : 0}%"></div></div></div>`).join('');
 
-  const alerts = (intel.active_alerts || []).slice(0, 4);
-  q('ov-alerts').innerHTML = alerts.length ? alerts.map(a => `<div class="kv" style="padding:5px 0;border-bottom:1px solid var(--border)"><span class="k"><strong style="color:${a.severity==='CRITICAL'?'var(--red)':'var(--amber)'}">${esc(a.severity)}</strong> ${esc(a.title)}</span><span class="v">x${a.occurrence_count}</span></div>`).join('') : '<div class="kpi-sub">No active alerts raised.</div>';
+  const alerts = (intel.active_alerts || []).filter(matchesSearch).slice(0, 4);
+  q('ov-alerts').innerHTML = alerts.length ? alerts.map(a => `<div class="kv" style="padding:5px 0;border-bottom:1px solid var(--border)"><span class="k"><strong style="color:${a.severity==='CRITICAL'?'var(--red)':'var(--amber)'}">${esc(a.severity)}</strong> ${esc(a.title)}</span><span class="v">x${a.occurrence_count}</span></div>`).join('') : '<div class="kpi-sub">No matching active alerts.</div>';
 
   q('ov-table').innerHTML = ids.length ? ids.map(id => {
     const v = intel.vehicles[id], st = v.source_telemetry, drv = v.derived, bh = v.battery_health;
     return `<tr><td><strong>${esc(id)}</strong></td><td>${esc(v.scenario || '—')}</td><td>${st.soc}%</td><td>${st.soh}% (${esc(bh.condition_class)})</td><td>${st.temperature}&deg;C</td><td>${st.voltage}V / ${st.current}A</td><td>${drv.estimated_remaining_range_km} km</td><td>${v.risk.total_risk_score}/100</td><td><button class="btn" onclick="selectVehicle('${esc(id)}','battery')">Inspect</button></td></tr>`;
-  }).join('') : '<tr><td colspan="9" class="k">Waiting for Condense stream events...</td></tr>';
+  }).join('') : '<tr><td colspan="9" class="k">Waiting for Condense stream events (or clear search filter)...</td></tr>';
 };
 
 const renderFleet = (snap) => {
-  const sim = snap.simulator_status || {};
-  q('sim-status-line').textContent = `Generator: ${sim.running ? (sim.paused ? 'PAUSED' : 'RUNNING') : 'STOPPED'} | Tick: ${sim.tick_count ?? 0} | Last event: ${snap.last_event_timestamp || '—'}`;
+  const sim = snap.simulator_status;
+  const conn = snap.simulator_connection || {};
+  const pausedList = sim?.paused_vehicles || [];
+  if (conn.connected && sim) {
+    const stateLabel = sim.running ? (sim.paused ? 'PAUSED' : 'RUNNING') : 'STOPPED';
+    q('sim-status-line').textContent = `${conn.status_text} (${conn.mode}, ${conn.latency_ms ?? 0} ms) | State: ${stateLabel} | Interval: ${sim.interval_ms ?? '—'} ms | Tick: ${sim.tick_count ?? 0} | Paused vehicles: ${pausedList.join(', ') || 'None'} | Last event: ${snap.last_event_timestamp || '—'}`;
+  } else {
+    q('sim-status-line').textContent = `${conn.status_text || 'SIMULATOR DISCONNECTED'} — ${conn.last_error || 'Control API not connected.'} (Kafka stream continues independently if simulator pod is running).`;
+  }
+
   const intel = snap.intelligence || { vehicles: {} };
   const ids = filteredVehicleIds(snap);
   q('fleet-cards').innerHTML = ids.length ? ids.map(id => {
     const v = intel.vehicles[id], st = v.source_telemetry, drv = v.derived;
+    const isPaused = pausedList.includes(id);
     const cls = state.vehicle === id ? 'card tilt-card selected' : 'card tilt-card';
     return `<div class="${cls}" style="cursor:pointer" onclick="selectVehicle('${esc(id)}','fleet')">
-      <div class="card-h"><strong style="color:var(--cyan)">${esc(id)}</strong><span class="pill ${st.temperature>=50?'warn':(st.charging_status?'cyan':'ok')}"><span class="status-dot"></span>${st.charging_status?'CHARGING':'ACTIVE'}</span></div>
+      <div class="card-h"><strong style="color:var(--cyan)">${esc(id)}</strong><span class="pill ${isPaused?'warn':(st.temperature>=50?'warn':(st.charging_status?'cyan':'ok'))}"><span class="status-dot"></span>${isPaused?'PAUSED':(st.charging_status?'CHARGING':'ACTIVE')}</span></div>
       <div style="margin-bottom:8px"><div class="bar-track"><div class="bar-fill" style="width:${Math.max(0,Math.min(100,st.soc))}%"></div></div></div>
       <div class="kv">
         <span class="k">SOC / SOH</span><span class="v">${st.soc}% / ${st.soh}%</span>
@@ -929,12 +964,16 @@ const renderFleet = (snap) => {
   const cur = activeVehicleBundle(snap);
   if (cur) {
     const st = cur.source_telemetry, d = cur.derived;
+    const isPaused = pausedList.includes(cur.vehicle_id);
+    const toggleBtn = isPaused
+      ? `<button class="btn emerald" onclick="simCmd({cmd:'resume_vehicle',vehicle_id:'${esc(cur.vehicle_id)}'})">Resume ${esc(cur.vehicle_id)}</button>`
+      : `<button class="btn amber" onclick="simCmd({cmd:'pause_vehicle',vehicle_id:'${esc(cur.vehicle_id)}'})">Pause ${esc(cur.vehicle_id)}</button>`;
     q('fleet-detail').innerHTML = `<div class="card-h"><h2 class="card-title">Vehicle Detail: ${esc(cur.vehicle_id)} (${esc(cur.scenario)})</h2>
-      <div class="row-actions"><button class="btn" onclick="simCmd({cmd:'reset_vehicle',vehicle_id:'${esc(cur.vehicle_id)}'})">Reset ${esc(cur.vehicle_id)}</button></div></div>
+      <div class="row-actions">${toggleBtn}<button class="btn" onclick="simCmd({cmd:'reset_vehicle',vehicle_id:'${esc(cur.vehicle_id)}'})">Reset ${esc(cur.vehicle_id)}</button></div></div>
       <div class="two-col" style="margin-bottom:0">
         <div><h4 style="margin:0 0 8px;color:var(--cyan)">Measured Source Telemetry (Synthetic=${cur.synthetic})</h4>
           <div class="kv"><span class="k">Event ID</span><span class="v">${esc(st.event_id)}</span><span class="k">Speed</span><span class="v">${st.speed} km/h</span><span class="k">Charging Power</span><span class="v">${st.charging_power} kW</span><span class="k">Coordinates</span><span class="v">${st.latitude}, ${st.longitude}</span></div></div>
-        <div><h4 style="margin:0 0 8px;color:var(--emerald)">Derived Real-Time Metrics</h4>
+        <div><h4 style="margin:0 0 8px;color:var(--emerald)">Derived Real-Time Metrics (Calculated)</h4>
           <div class="kv"><span class="k">Battery Power</span><span class="v">${d.battery_power_kw} kW</span><span class="k">SOC Rate</span><span class="v">${d.soc_change_rate_pct_per_min ?? 'warming'} %/min</span><span class="k">Temp Trend</span><span class="v">${esc(d.temperature_direction)}</span><span class="k">Quality</span><span class="v">${esc(d.data_quality_status)}</span></div></div>
       </div>`;
   } else { q('fleet-detail').innerHTML = '<div class="empty-box">Select a vehicle once telemetry arrives.</div>'; }
@@ -943,7 +982,7 @@ const renderFleet = (snap) => {
   const merged = [
     ...(snap.recent_valid || []).map(e => ({ id: e.event_id, ts: e.timestamp, vid: e.vehicle_id, type: 'valid', soc: e.soc, temp: e.temperature, status: e.validation_status })),
     ...(snap.recent_invalid || []).map(e => ({ id: e.event_id || e.validated_at, ts: e.timestamp || e.validated_at, vid: e.vehicle_id || 'unknown', type: e.validation_status === 'duplicate' ? 'duplicate' : 'invalid', soc: e.raw_payload?.soc ?? '—', temp: e.raw_payload?.temperature ?? '—', status: e.validation_status || 'invalid' })),
-  ].filter(r => (!vidF || r.vid === vidF) && (typeF === 'all' || r.type === typeF)).slice(0, 25);
+  ].filter(r => (!vidF || r.vid === vidF) && (typeF === 'all' || r.type === typeF) && matchesSearch(r)).slice(0, 25);
   q('event-stream-body').innerHTML = merged.map(r => {
     const key = `${r.type}:${r.id}:${r.ts}`;
     const isNew = !state.seenEvents.has(key);
@@ -958,22 +997,24 @@ const renderFleet = (snap) => {
 const renderBattery = (snap) => {
   const cur = activeVehicleBundle(snap);
   if (!cur) { q('battery-top').innerHTML = '<div class="empty-box">Waiting for live battery telemetry...</div>'; return; }
-  const st = cur.source_telemetry, bh = cur.battery_health, hs = snap.intelligence.histories?.[cur.vehicle_id] || [];
+  const st = cur.source_telemetry, bh = cur.battery_health, drv = cur.derived, hs = snap.intelligence.histories?.[cur.vehicle_id] || [];
   q('battery-top').innerHTML = `
     <div class="card">
-      <div class="card-h"><h2 class="card-title">${esc(cur.vehicle_id)} Battery Gauges &amp; Pack Twin</h2><span class="pill ${bh.condition_class==='Critical'?'bad':'ok'}">${esc(bh.condition_class)}</span></div>
+      <div class="card-h"><h2 class="card-title">${esc(cur.vehicle_id)} Battery Gauges &amp; Pack Twin</h2><span class="pill ${bh.condition_class==='Critical'?'bad':'ok'}">${esc(bh.condition_class)} (Estimated Model)</span></div>
       <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px">${drawGauge('SOC', st.soc, '%', '#00D4FF')}${drawGauge('SOH', st.soh, '%', '#10B981')}${drawGauge('RISK', cur.risk.total_risk_score, '', '#F59E0B')}</div>
       <div style="display:flex;justify-content:center;margin-top:6px">${drawBatteryTwin3D(cur)}</div>
       <div class="kpi-sub" style="white-space:normal;margin-top:6px">${esc(bh.model_note)}</div>
     </div>
     <div class="card">
-      <div class="card-h"><h2 class="card-title">Capacity &amp; Degradation Factors</h2></div>
+      <div class="card-h"><h2 class="card-title">Capacity, Range &amp; Degradation Factors</h2><span class="pill cyan">Rule + Model Estimate</span></div>
       <div class="kv">
+        <span class="k">Est. Remaining Range</span><span class="v">${drv.estimated_remaining_range_km} km</span>
         <span class="k">Usable / Rated Capacity</span><span class="v">${bh.estimated_usable_capacity_kwh} / ${bh.rated_capacity_kwh} kWh</span>
         <span class="k">SOH Uncertainty Band</span><span class="v">&plusmn;${bh.soh_uncertainty_pct}%</span>
         <span class="k">Cycle Count</span><span class="v">${bh.cycle_count}</span>
-        <span class="k">Degradation Rate</span><span class="v">${bh.degradation_rate_pct_per_100_cycles}% / 100 cyc</span>
+        <span class="k">Est. Degradation Rate</span><span class="v">${bh.degradation_rate_pct_per_100_cycles}% / 100 cyc</span>
         <span class="k">Thermal Stress Level</span><span class="v">${esc(bh.thermal_stress_level)}</span>
+        <span class="k">Charging Behavior</span><span class="v">${st.charging_status ? `Charging (${st.charging_power} kW)` : 'Discharging / Driving'}</span>
       </div>
     </div>`;
   drawSvgChart(q('bat-chart-temp'), [{ name: `${cur.vehicle_id} Temp`, pts: hs.map(p => ({ y: p.temperature })) }], 'C');
@@ -1004,7 +1045,9 @@ const renderCharging = (snap) => {
       <div class="kv" style="gap:8px">
         <span class="k">Target SOC (%)</span><input id="c-target-soc" type="number" min="20" max="100" value="${ctrl.target_soc ?? 85}" />
         <span class="k">Max Budget (${esc(tariff.currency||'USD')})</span><input id="c-budget" type="number" min="1" max="500" step="0.5" value="${ctrl.max_budget ?? 15}" />
+        <span class="k">Departure Hour (0-23 UTC)</span><input id="c-dep-hr" type="number" min="0" max="23" step="1" value="${ctrl.departure_hour ?? 7}" />
         <span class="k">Off-Peak Rate</span><input id="c-offpeak" type="number" step="0.01" value="${tariff.off_peak_rate ?? 0.11}" />
+        <span class="k">Standard Rate</span><input id="c-std" type="number" step="0.01" value="${tariff.standard_rate ?? 0.18}" />
         <span class="k">Peak Rate</span><input id="c-peak" type="number" step="0.01" value="${tariff.peak_rate ?? 0.32}" />
       </div>
       <div style="margin-top:10px"><button class="btn primary" onclick="saveChargingConfig()">Apply Charging Config</button></div>`;
@@ -1016,10 +1059,12 @@ const renderCharging = (snap) => {
       <div class="kv">
         <span class="k">Optimal Window</span><span class="v">${esc(rec.optimal_window)}</span>
         <span class="k">Power / Est. Duration</span><span class="v">${rec.recommended_power_kw} kW / ${rec.estimated_duration_min} min</span>
-        <span class="k">Off-Peak vs Peak Cost</span><span class="v">${esc(rec.currency)} ${rec.estimated_cost_off_peak} vs ${rec.estimated_cost_peak}</span>
+        <span class="k">Off-Peak / Std / Peak Cost</span><span class="v">${esc(rec.currency)} ${rec.estimated_cost_off_peak} / ${rec.estimated_cost_standard ?? '—'} / ${rec.estimated_cost_peak}</span>
         <span class="k">Potential Savings / Monthly</span><span class="v" style="color:var(--emerald)">${esc(rec.currency)} ${rec.potential_savings} / ${rec.monthly_estimate}</span>
       </div>
       <ul style="margin:8px 0 0 18px;font-size:12px;color:var(--muted)">${rec.explanations.map(e => `<li>${esc(e)}</li>`).join('')}</ul>`;
+  } else {
+    q('charging-rec-card').innerHTML = '<div class="empty-box">Waiting for live vehicle telemetry...</div>';
   }
 
   const sessions = Object.values(intel.vehicles || {}).map(v => v.charging_session);
@@ -1031,8 +1076,8 @@ const renderCharging = (snap) => {
 
 const renderMaintenance = (snap) => {
   const intel = snap.intelligence || {};
-  const queue = intel.maintenance_queue || [];
-  q('maint-risk-card').innerHTML = `<div class="card-h"><h2 class="card-title">Fleet Heuristic Risk Ranking</h2><span class="pill warn">0-100 Index</span></div>
+  const queue = (intel.maintenance_queue || []).filter(matchesSearch);
+  q('maint-risk-card').innerHTML = `<div class="card-h"><h2 class="card-title">Fleet Heuristic Risk Ranking</h2><span class="pill warn">0-100 Index (Heuristic)</span></div>
     <table><thead><tr><th>Vehicle</th><th>Risk</th><th>Urgency</th><th>Recommended Action</th></tr></thead>
     <tbody>${queue.map(m => `<tr><td><strong>${esc(m.vehicle_id)}</strong></td><td>${m.risk_score}</td><td><span class="pill ${m.urgency==='CRITICAL'?'bad':(m.urgency==='HIGH'?'warn':'ok')}">${esc(m.urgency)}</span></td><td>${esc(m.recommended_service)}</td></tr>`).join('') || '<tr><td colspan="4">Waiting...</td></tr>'}</tbody></table>`;
 
@@ -1040,24 +1085,25 @@ const renderMaintenance = (snap) => {
   q('maint-faults-card').innerHTML = `<div class="card-h"><h2 class="card-title">Fault Category Distribution</h2></div>
     ${Object.entries(dist).map(([c, n]) => `<div class="kv" style="padding:5px 0;border-bottom:1px solid var(--border)"><span class="k">${esc(c)}</span><span class="v">${n}</span></div>`).join('') || '<div class="kpi-sub">Zero faults classified yet.</div>'}`;
 
-  const alerts = intel.active_alerts || [];
+  const alerts = (intel.active_alerts || []).filter(matchesSearch);
   q('maint-alerts-card').innerHTML = `<div class="card-h"><h2 class="card-title">Active Alerts (${alerts.length})</h2></div>
-    ${alerts.map(a => `<div class="card" style="margin-bottom:8px;padding:10px"><div class="card-h"><strong>${esc(a.title)}</strong><span class="pill ${a.severity==='CRITICAL'?'bad':'warn'}">${esc(a.severity)} x${a.occurrence_count}</span></div>
+    ${alerts.map(a => `<div class="card" style="margin-bottom:8px;padding:10px"><div class="card-h"><strong>${esc(a.title)}</strong><div class="row-actions">${a.recurring_fault?'<span class="pill warn">RECURRING</span>':''}<span class="pill ${a.severity==='CRITICAL'?'bad':'warn'}">${esc(a.severity)} x${a.occurrence_count}</span></div></div>
       <div class="kpi-sub" style="white-space:normal">${esc(a.message)}</div>
-      <div class="row-actions" style="margin-top:8px"><button class="btn" onclick="alertAction('${esc(a.alert_id)}','acknowledge')" ${a.acknowledged?'disabled':''}>${a.acknowledged?'Acked':'Acknowledge'}</button><button class="btn emerald" onclick="alertAction('${esc(a.alert_id)}','resolve')">Resolve</button></div></div>`).join('') || '<div class="kpi-sub">All clear — no open alerts.</div>'}`;
+      <div class="row-actions" style="margin-top:8px"><button class="btn" onclick="alertAction('${esc(a.alert_id)}','acknowledge')" ${a.acknowledged?'disabled':''}>${a.acknowledged?'Acked':'Acknowledge'}</button><button class="btn emerald" onclick="alertAction('${esc(a.alert_id)}','resolve')">Resolve</button></div></div>`).join('') || '<div class="kpi-sub">All clear — no open alerts matching filter.</div>'}`;
 
-  const hist = (intel.maintenance_history || []).concat(intel.alert_history || []).slice(0, 12);
-  q('maint-history-card').innerHTML = `<div class="card-h"><h2 class="card-title">Resolved &amp; Maintenance Log</h2></div>
-    ${hist.map(h => `<div class="kpi-sub" style="padding:4px 0;border-bottom:1px solid var(--border)">[${esc(h.timestamp || h.resolved_at)}] ${esc(h.vehicle_id)}: ${esc(h.action || h.title)}</div>`).join('') || '<div class="kpi-sub">No historical closures yet.</div>'}`;
+  const hist = (intel.alert_history || []).slice(0, 14);
+  q('maint-history-card').innerHTML = `<div class="card-h"><h2 class="card-title">Resolved Alerts &amp; Maintenance Log</h2></div>
+    ${hist.map(h => `<div class="kpi-sub" style="padding:4px 0;border-bottom:1px solid var(--border)">[${esc(h.resolved_at || h.created_at)}] ${esc(h.vehicle_id)}: Resolved ${esc(h.title)} (x${h.occurrence_count || 1})</div>`).join('') || '<div class="kpi-sub">No resolved alerts logged yet.</div>'}`;
 };
 
 const renderAnalytics = (snap) => {
+  const simConn = snap.simulator_connection || {};
   renderKpiGrid('analytics-kpis', [
     ['Stream State', (snap.connection_status||'').toUpperCase(), 'Condense Kafka transport'],
+    ['Simulator Link', simConn.connected ? (simConn.mode||'OK').toUpperCase() : 'DISCONNECTED', simConn.url || 'Status check'],
     ['Reconnect Count', snap.reconnect_count ?? 0, 'Automatic backoff recovery'],
     ['Valid Routed', snap.valid_events ?? 0, 'Processed telemetry'],
-    ['Invalid Routed', snap.invalid_events ?? 0, 'Dead-letter / invalid topic'],
-    ['Duplicates Blocked', snap.duplicate_events ?? 0, 'Deduplicated event IDs'],
+    ['Invalid / Dupes', `${snap.invalid_events ?? 0} / ${snap.duplicate_events ?? 0}`, 'DLQ invalid & deduplicated'],
   ]);
   const hist = (snap.intelligence?.histories || {});
   const ids = state.vehicle === 'ALL' ? Object.keys(hist).sort() : [state.vehicle].filter(x => hist[x]);
@@ -1075,7 +1121,7 @@ const renderSettingsAndDemo = (snap) => {
     <div class="row-actions"><button class="btn primary" onclick="runDemoStep()">Execute Next Demo Step</button><button class="btn amber" onclick="resetDemo()">Reset Demo Fleet</button></div>
     <ol style="font-size:12px;color:var(--muted);margin-top:12px">${DEMO_STEPS.map((s,i)=>`<li style="color:${i===state.demoStep?'var(--cyan)':'var(--muted)'};font-weight:${i===state.demoStep?'700':'400'}">${esc(s.title)}</li>`).join('')}</ol>`;
 
-  const cfg = snap.config_summary || {}, ctrl = snap.intelligence?.user_controls || {};
+  const cfg = snap.config_summary || {}, ctrl = snap.intelligence?.user_controls || {}, sim = snap.simulator_status || {};
   const scard = q('settings-card');
   const editingSettings = scard && document.activeElement && scard.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
   if (!editingSettings) {
@@ -1084,10 +1130,12 @@ const renderSettingsAndDemo = (snap) => {
         <span class="k">Temp Warning (&deg;C)</span><input id="s-twarn" type="number" value="${ctrl.temp_warning_c ?? 45}" />
         <span class="k">Temp Critical (&deg;C)</span><input id="s-tcrit" type="number" value="${ctrl.temp_critical_c ?? 58}" />
         <span class="k">SOH RUL Threshold (%)</span><input id="s-soh" type="number" value="${ctrl.soh_threshold_pct ?? 70}" />
+        <span class="k">Auto-Inject Invalid Every N</span><input id="s-inv-n" type="number" min="0" value="${sim.inject_invalid_every_n ?? 0}" />
       </div>
-      <div class="row-actions" style="margin-bottom:8px"><button class="btn primary" onclick="saveThresholds()">Save Thresholds</button>
+      <div class="row-actions" style="margin-bottom:8px"><button class="btn primary" onclick="saveThresholds()">Save Thresholds &amp; Sim Config</button>
         <button class="btn" onclick="simCmd({cmd:'set_frequency',interval_ms:1000})">1s Freq</button>
         <button class="btn" onclick="simCmd({cmd:'set_frequency',interval_ms:2000})">2s Freq</button>
+        <button class="btn" onclick="simCmd({cmd:'set_frequency',interval_ms:5000})">5s Freq</button>
       </div>
       <div class="row-actions">
         <button class="btn amber" onclick="simCmd({cmd:'trigger_scenario',scenario:'overheating',vehicle_id:'EV_002'})">Overheating</button>
@@ -1098,8 +1146,39 @@ const renderSettingsAndDemo = (snap) => {
       </div>`;
   }
 
-  q('security-card').innerHTML = `<div class="card-h"><h2 class="card-title">Condense Kafka Runtime Status (Credentials Redacted)</h2><span class="pill ok">No Secrets in Browser</span></div>
-    <pre>${esc(JSON.stringify(cfg, null, 2))}</pre>`;
+  q('security-card').innerHTML = `<div class="card-h"><h2 class="card-title">Condense Kafka &amp; Service Control Status (Credentials Redacted)</h2><span class="pill ok">No Secrets in Browser</span></div>
+    <pre>${esc(JSON.stringify({ simulator_connection: snap.simulator_connection, config_summary: cfg }, null, 2))}</pre>`;
+};
+
+const renderTopStatus = (snap) => {
+  const conn = q('top-conn'), st = (snap.connection_status || 'unknown').toUpperCase();
+  conn.innerHTML = `<span class="status-dot"></span>STREAM: ${esc(st)}`;
+  conn.className = `pill ${snap.connection_status==='connected'?'ok':(snap.connection_status==='reconnecting'?'warn':'bad')}`;
+
+  const simConn = snap.simulator_connection || {};
+  const simPill = q('top-sim');
+  if (simConn.connected) {
+    simPill.innerHTML = `<span class="status-dot"></span>SIM: ${simConn.mode === 'in_process' ? 'LOCAL OK' : 'REMOTE OK'}`;
+    simPill.className = 'pill ok';
+  } else {
+    simPill.innerHTML = `<span class="status-dot"></span>SIM: ${simConn.mode === 'unconfigured_remote' ? 'UNCONFIGURED' : 'UNREACHABLE'}`;
+    simPill.className = `pill ${simConn.mode === 'unconfigured_remote' ? 'warn' : 'bad'}`;
+  }
+
+  const ssePill = q('top-sse');
+  ssePill.innerHTML = `<span class="status-dot"></span>SSE: ${state.sseState.toUpperCase()}`;
+  ssePill.className = `pill ${state.sseState === 'live' ? 'ok' : 'warn'}`;
+
+  const banner = q('conn-banner'), bText = q('conn-banner-text');
+  if (state.fetchError) {
+    banner.className = 'conn-banner error';
+    bText.textContent = `Dashboard connection error: ${state.fetchError}`;
+  } else if (snap.connection_status === 'disconnected' || snap.connection_status === 'reconnecting') {
+    banner.className = 'conn-banner';
+    bText.textContent = `Kafka stream ${snap.connection_status}: ${snap.last_error || 'awaiting broker recovery...'}`;
+  } else {
+    banner.className = 'conn-banner hidden';
+  }
 };
 
 const renderAll = () => {
@@ -1111,9 +1190,7 @@ const renderAll = () => {
   }
   state.lastTotalEvents = tot;
 
-  const conn = q('top-conn'), st = (snap.connection_status || 'unknown').toUpperCase();
-  conn.innerHTML = `<span class="status-dot"></span>STREAM: ${esc(st)}`;
-  conn.className = `pill ${snap.connection_status==='connected'?'ok':(snap.connection_status==='reconnecting'?'warn':'bad')}`;
+  renderTopStatus(snap);
 
   const alerts = snap.intelligence?.active_alerts || [];
   q('notif-count').textContent = String(alerts.length);
@@ -1144,6 +1221,7 @@ const renderAll = () => {
   q('sim-controls-row').innerHTML = `
     <button class="btn emerald" onclick="simCmd({cmd:'start'})">Start</button>
     <button class="btn amber" onclick="simCmd({cmd:'pause'})">Pause</button>
+    <button class="btn cyan" onclick="simCmd({cmd:'resume'})">Resume</button>
     <button class="btn red" onclick="simCmd({cmd:'stop'})">Stop</button>
     <button class="btn" onclick="simCmd({cmd:'reset_all'})">Reset All</button>
     <button class="btn primary" onclick="simCmd({cmd:'trigger_scenario',scenario:'overheating',vehicle_id:'EV_002'})">Spike EV_002 Temp</button>
@@ -1164,6 +1242,7 @@ window.setWindowPreset = (min) => {
   q('window-filter').value = String(min);
   document.querySelectorAll('#window-seg .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.win) === Number(min)));
   showToast('Window updated', `Showing last ${min} minute(s)`, 'cyan');
+  connectSse();
   refreshSnap();
 };
 window.toggleFx = () => {
@@ -1174,33 +1253,83 @@ window.toggleFx = () => {
 };
 window.selectVehicle = (vid, page) => { state.vehicle = vid; q('global-vehicle').value = vid; if (page) switchPage(page); else renderAll(); };
 window.simCmd = async (payload) => {
-  await postJson('/api/simulator/control', payload);
-  showToast('Simulator command sent', payload.scenario || payload.case || payload.cmd, payload.scenario ? 'warn' : 'ok');
-  triggerBgPulse(payload.scenario ? '#f59e0b' : '#10b981', 0.3, 0.3);
-  await refreshSnap();
+  try {
+    const res = await postJson('/api/simulator/control', payload);
+    if (!res.httpOk || !res.ok) {
+      const msg = res.error || `HTTP ${res.httpStatus}`;
+      showToast('Simulator Control Failed', msg, 'bad');
+      await refreshSnap();
+      return false;
+    }
+    const modeNote = res.remote ? 'remote pod confirmed' : 'local simulator confirmed';
+    showToast(`Simulator: ${payload.cmd}`, `${payload.scenario || payload.case || payload.vehicle_id || 'fleet'} (${modeNote})`, payload.scenario ? 'warn' : 'ok');
+    triggerBgPulse(payload.scenario ? '#f59e0b' : '#10b981', 0.3, 0.3);
+    await refreshSnap();
+    return true;
+  } catch (err) {
+    showToast('Simulator Control Error', err?.message || 'Network request failed', 'bad');
+    return false;
+  }
+};
+window.applySelectedScenario = async () => {
+  const vid = q('ctrl-target-vid')?.value || 'EV_002';
+  const scenario = q('ctrl-scenario')?.value || 'overheating';
+  await window.simCmd({ cmd: 'trigger_scenario', scenario, vehicle_id: vid });
 };
 window.alertAction = async (alert_id, action) => {
-  await postJson('/api/alerts/action', { alert_id, action });
-  showToast(`Alert ${action}d`, alert_id, action === 'resolve' ? 'ok' : 'cyan');
-  await refreshSnap();
+  try {
+    const res = await postJson('/api/alerts/action', { alert_id, action });
+    if (!res.httpOk || !res.ok) {
+      showToast('Alert Update Failed', res.error || `Alert ${alert_id} not updated`, 'bad');
+      return;
+    }
+    showToast(`Alert ${action}d`, alert_id, action === 'resolve' ? 'ok' : 'cyan');
+    await refreshSnap();
+  } catch (err) {
+    showToast('Alert Action Failed', err?.message || 'Request failed', 'bad');
+  }
 };
 window.saveChargingConfig = async () => {
-  await postJson('/api/charging/config', {
-    target_soc: Number(q('c-target-soc').value),
-    max_budget: Number(q('c-budget').value),
-    tariff: { off_peak_rate: Number(q('c-offpeak').value), peak_rate: Number(q('c-peak').value) }
-  });
-  showToast('Charging settings applied', `Target SOC ${q('c-target-soc').value}%`, 'ok');
-  await refreshSnap();
+  try {
+    const payload = {
+      target_soc: Number(q('c-target-soc').value),
+      max_budget: Number(q('c-budget').value),
+      departure_hour: Number(q('c-dep-hr').value),
+      tariff: {
+        off_peak_rate: Number(q('c-offpeak').value),
+        standard_rate: Number(q('c-std').value),
+        peak_rate: Number(q('c-peak').value),
+      }
+    };
+    const res = await postJson('/api/charging/config', payload);
+    if (!res.httpOk || !res.ok) {
+      showToast('Config Rejected', res.error || 'Failed updating charging engine', 'bad');
+      return;
+    }
+    showToast('Charging settings applied', `Target ${payload.target_soc}% before ${String(payload.departure_hour).padStart(2,'0')}:00`, 'ok');
+    await refreshSnap();
+  } catch (err) {
+    showToast('Config Save Error', err?.message || 'Network failure', 'bad');
+  }
 };
 window.saveThresholds = async () => {
-  await postJson('/api/charging/config', {
-    temp_warning_c: Number(q('s-twarn').value),
-    temp_critical_c: Number(q('s-tcrit').value),
-    soh_threshold_pct: Number(q('s-soh').value),
-  });
-  showToast('Fault thresholds saved', `Warn ${q('s-twarn').value}°C / Crit ${q('s-tcrit').value}°C`, 'ok');
-  await refreshSnap();
+  try {
+    const res = await postJson('/api/charging/config', {
+      temp_warning_c: Number(q('s-twarn').value),
+      temp_critical_c: Number(q('s-tcrit').value),
+      soh_threshold_pct: Number(q('s-soh').value),
+    });
+    if (!res.httpOk || !res.ok) {
+      showToast('Thresholds Rejected', res.error || 'Update failed', 'bad');
+      return;
+    }
+    const invN = Number(q('s-inv-n')?.value ?? 0);
+    await postJson('/api/simulator/control', { cmd: 'configure', inject_invalid_every_n: invN });
+    showToast('Fault thresholds saved', `Warn ${q('s-twarn').value}°C / Crit ${q('s-tcrit').value}°C`, 'ok');
+    await refreshSnap();
+  } catch (err) {
+    showToast('Save Thresholds Error', err?.message || 'Network failure', 'bad');
+  }
 };
 window.askAssistant = async (text) => {
   const question = text || q('ai-input').value.trim();
@@ -1211,10 +1340,17 @@ window.askAssistant = async (text) => {
   q('ai-thinking').style.display = 'flex';
   try {
     const data = await postJson('/api/assistant/ask', { question, vehicle_id: state.vehicle === 'ALL' ? null : state.vehicle });
+    if (!data.httpOk) {
+      log.innerHTML += `<div class="msg"><strong>Error:</strong> ${esc(data.error || 'Assistant request failed')}</div>`;
+      return;
+    }
     log.innerHTML += `<div class="msg"><strong>EVision AI:</strong> ${esc(data.answer)}</div>`;
     log.scrollTop = log.scrollHeight;
-    q('ai-mode').textContent = data.provenance?.explanation_mode || 'rule_engine';
+    const llmMode = data.provenance?.explanation_mode || 'deterministic_rule_engine';
+    q('ai-mode').textContent = data.provenance?.llm_status?.fallback_reason ? `${llmMode} (fallback)` : llmMode;
     q('ai-provenance').textContent = JSON.stringify({ structured_recommendation: data.structured_recommendation, provenance: data.provenance }, null, 2);
+  } catch (err) {
+    log.innerHTML += `<div class="msg"><strong>Error:</strong> ${esc(err?.message || 'Assistant network error')}</div>`;
   } finally {
     q('ai-thinking').style.display = 'none';
   }
@@ -1229,7 +1365,13 @@ window.copyProvenance = async () => {
 };
 window.runDemoStep = async () => {
   const s = DEMO_STEPS[state.demoStep % DEMO_STEPS.length];
-  if (s.action) await postJson('/api/simulator/control', s.action);
+  if (s.action) {
+    const ok = await window.simCmd(s.action);
+    if (!ok) {
+      showToast('Demo Step Simulator Unreachable', 'Check remote simulator link before running simulator actions.', 'bad');
+      return;
+    }
+  }
   if (s.focusVehicle) { state.vehicle = s.focusVehicle; q('global-vehicle').value = s.focusVehicle; }
   switchPage(s.page);
   if (s.ask) await window.askAssistant(s.ask);
@@ -1239,17 +1381,63 @@ window.runDemoStep = async () => {
 };
 window.resetDemo = async () => {
   state.demoStep = 0; state.vehicle = 'ALL';
-  await postJson('/api/simulator/control', { cmd: 'reset_all' });
-  showToast('Demo fleet reset', 'All 5 vehicles restored to baseline', 'ok');
-  await refreshSnap();
+  if (await window.simCmd({ cmd: 'reset_all' })) {
+    showToast('Demo fleet reset', 'All 5 vehicles restored to baseline', 'ok');
+  }
+};
+window.retryConnection = () => {
+  connectSse();
+  refreshSnap();
 };
 
 const refreshSnap = async () => {
   try {
     const r = await fetch(`/api/snapshot?window=${state.windowMin}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
     state.snap = await r.json();
+    state.fetchError = null;
     renderAll();
-  } catch {}
+  } catch (err) {
+    state.fetchError = err?.message || 'Unable to fetch /api/snapshot';
+    const banner = q('conn-banner'), bText = q('conn-banner-text');
+    if (banner && bText) {
+      banner.className = 'conn-banner error';
+      bText.textContent = `Dashboard connection error: ${state.fetchError}`;
+    }
+  }
+};
+
+const connectSse = () => {
+  if (state.es) {
+    try { state.es.close(); } catch {}
+    state.es = null;
+  }
+  state.sseState = 'connecting';
+  const es = new EventSource(`/api/stream?window=${state.windowMin}`);
+  state.es = es;
+  es.onopen = () => {
+    state.sseState = 'live';
+    state.sseDelayMs = 1000;
+    state.fetchError = null;
+    if (state.snap) renderTopStatus(state.snap);
+  };
+  es.onmessage = (ev) => {
+    try {
+      state.snap = JSON.parse(ev.data);
+      state.sseState = 'live';
+      state.fetchError = null;
+      renderAll();
+    } catch {}
+  };
+  es.onerror = () => {
+    state.sseState = 'reconnecting';
+    if (state.snap) renderTopStatus(state.snap);
+    try { es.close(); } catch {}
+    state.es = null;
+    const waitMs = state.sseDelayMs;
+    state.sseDelayMs = Math.min(8000, state.sseDelayMs * 2);
+    setTimeout(connectSse, waitMs);
+  };
 };
 
 document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.page)));
@@ -1269,8 +1457,8 @@ q('ai-suggestions').innerHTML = SUGGESTED.map(s => `<button class="btn" onclick=
 initAmbientCanvas();
 initInteractiveSurfaces();
 refreshSnap();
-const es = new EventSource('/api/stream');
-es.onmessage = (ev) => { try { state.snap = JSON.parse(ev.data); renderAll(); } catch {} };
+connectSse();
+setInterval(() => { if (state.sseState !== 'live') refreshSnap(); }, 2500);
 </script>
 </body>
 </html>

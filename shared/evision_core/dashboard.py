@@ -1,7 +1,8 @@
-"""Thread-safe SSE hub, testable HTTP dispatcher, and server for Condense containers."""
+"""Thread-safe SSE hub, authenticated HTTP dispatcher, and server for Condense containers."""
 
 from __future__ import annotations
 
+import hmac
 import json
 import queue
 import threading
@@ -43,6 +44,16 @@ class StreamHub:
                 client_q.put_nowait(payload)
 
 
+def _extract_bearer_or_key(headers: dict[str, str] | None) -> str:
+    if not headers:
+        return ""
+    lowered = {k.lower(): v for k, v in headers.items()}
+    auth = lowered.get("authorization", "").strip()
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return lowered.get("x-api-key", "").strip()
+
+
 class HttpDispatcher:
     """In-process HTTP request dispatcher usable both by ThreadingHTTPServer and tests."""
 
@@ -51,15 +62,31 @@ class HttpDispatcher:
         monitor: StreamingMonitor,
         json_get_routes: dict[str, Callable[[dict[str, list[str]]], tuple[int, str, bytes]]] | None = None,
         json_post_routes: dict[str, Callable[[bytes], tuple[int, dict[str, Any]]]] | None = None,
+        auth_token: str = "",
+        protected_paths: set[str] | None = None,
     ) -> None:
         self.monitor = monitor
         self.json_get_routes = dict(json_get_routes or {})
         self.json_post_routes = dict(json_post_routes or {})
+        self._auth_token = auth_token
+        self._protected_paths = set(protected_paths or set())
 
-    def dispatch_get(self, raw_path: str) -> tuple[int, str, bytes]:
+    def _is_authorized(self, path: str, headers: dict[str, str] | None) -> bool:
+        if not self._auth_token or path not in self._protected_paths:
+            return True
+        supplied = _extract_bearer_or_key(headers)
+        if not supplied:
+            return False
+        return hmac.compare_digest(supplied.encode("utf-8"), self._auth_token.encode("utf-8"))
+
+    def dispatch_get(self, raw_path: str, headers: dict[str, str] | None = None) -> tuple[int, str, bytes]:
         parsed = urlparse(raw_path)
         path = parsed.path
         query = parse_qs(parsed.query)
+        if not self._is_authorized(path, headers):
+            return HTTPStatus.UNAUTHORIZED, "application/json", json.dumps(
+                {"ok": False, "error": "Unauthorized: invalid or missing API token"}
+            ).encode("utf-8")
         if path == "/healthz":
             snap = self.monitor.snapshot()
             return HTTPStatus.OK, "application/json", json.dumps(
@@ -78,8 +105,12 @@ class HttpDispatcher:
             return handler(query)
         return HTTPStatus.NOT_FOUND, "application/json", json.dumps({"error": "not_found", "path": path}).encode("utf-8")
 
-    def dispatch_post(self, raw_path: str, body: bytes) -> tuple[int, bytes]:
+    def dispatch_post(self, raw_path: str, body: bytes, headers: dict[str, str] | None = None) -> tuple[int, bytes]:
         path = urlparse(raw_path).path
+        if not self._is_authorized(path, headers):
+            return HTTPStatus.UNAUTHORIZED, json.dumps(
+                {"ok": False, "error": "Unauthorized: invalid or missing API token"}
+            ).encode("utf-8")
         handler = self.json_post_routes.get(path)
         if handler is None:
             return HTTPStatus.NOT_FOUND, json.dumps({"error": "not_found", "path": path}).encode("utf-8")
@@ -116,13 +147,15 @@ def start_probe_server(
             if sse_fn is not None:
                 sse_fn(self)
                 return
-            status, ctype, raw = dispatcher.dispatch_get(self.path)
+            hdrs = {k: v for k, v in self.headers.items()}
+            status, ctype, raw = dispatcher.dispatch_get(self.path, headers=hdrs)
             self._send_bytes(status, ctype, raw)
 
         def do_POST(self) -> None:  # noqa: N802
             length = int(self.headers.get("Content-Length", "0") or "0")
             body = self.rfile.read(max(0, min(length, 65536)))
-            status, raw = dispatcher.dispatch_post(self.path, body)
+            hdrs = {k: v for k, v in self.headers.items()}
+            status, raw = dispatcher.dispatch_post(self.path, body, headers=hdrs)
             self._send_bytes(status, "application/json", raw)
 
     server = ThreadingHTTPServer(("0.0.0.0", port), _Handler)
